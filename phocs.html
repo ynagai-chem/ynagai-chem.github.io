@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhoCS — 太陽でアイスを守れ！</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff6df;color:#35354a;font: bold 16px/1.5 "Trebuchet MS","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif}button,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button{border:none;background:#fff9e9;border-radius:25px;padding:8px 16px;box-shadow:0 3px #54352c36}button:hover{filter:brightness(1.06)}button:active{transform:translateY(2px)}[hidden]{display:none!important}
+main{max-width:1080px;margin:auto;padding:0 12px;text-align:center}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{height:64px}header b{display:flex;color:#cb4734}header button{font-size:14px;background:#fff;border:1px solid #ead8bd;padding:6px 12px}header b+button{margin-left:auto}
+#game{height:clamp(520px,75svh,675px);position:relative;overflow:hidden;isolation:isolate;border-radius:28px;background:linear-gradient(#68cef4,#fff7cc 57%,#2bb4bf 58%);box-shadow:0 8px 25px #86521a23;user-select:none;-webkit-user-select:none}
+.scene,#tint,#stars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#sun{position:absolute;width:10%;min-width:58px;aspect-ratio:1;border-radius:50%;background:#ffdf55;border:5px solid #fff7bc;box-shadow:0 0 0 13px #fff7ac4d,0 0 0 30px #fff4a335,0 0 55px #fff9bb;transform:translate(-50%,-50%)}
+#stars{color:white;font-size:21px}#stars i{position:absolute}#fox{position:absolute;height:52%;width:40%;left:30%;bottom:10%;overflow:visible}
+.tail,.ear,.bounce,.boat{transform-box:fill-box;transform-origin:bottom center;animation:sway 2s ease-in-out infinite alternate}.ear{animation-duration:1s}.bounce{animation:bob 1.6s ease-in-out infinite alternate}.boat{animation:bob 3s ease-in-out infinite alternate}
+@keyframes sway{to{transform:rotate(8deg)}}@keyframes bob{to{transform:translateY(-5px)}}
+#intro,#hud,#speech{position:absolute;left:50%;transform:translateX(-50%);width:96%}
+#intro{top:3%;color:#263f5c;text-shadow:none}h1{font-size:clamp(26px,4vw,44px);font-weight:700;margin:0;line-height:1.3;color:#173a52}
+#intro p{margin:10px auto;font-size:clamp(13px,1.7vw,17px)}.primary{background:#dc442e;color:white;box-shadow:0 4px #992f23;padding:10px 28px}
+#hud{top:3%;display:flex;justify-content:center;flex-wrap:wrap;gap:6px}#hud>*{background:#fff9eaf5;border-radius:20px;padding:6px 14px;box-shadow:0 3px #43240f22}#ice{color:#ab3325}#speech{top:19%;background:#fffae9;width:max-content;max-width:94%;border-radius:22px;padding:10px 19px;box-shadow:0 3px #61362328}#speech:after{content:"";position:absolute;top:98%;left:47%;border:11px solid transparent;border-top-color:#fffae9}
+.zone{position:absolute;bottom:6%;width:35%;height:32%;border-radius:22px;border:5px solid #fff1ca;box-shadow:0 10px #914f32,0 16px 0 #713927,0 24px 16px #81482147;background:repeating-linear-gradient(0deg,#f9bf6a 0 24px,#db8c49 25px 28px);left:2%}
+#box{left:auto;right:2%;background:#83d8df;border-color:#edffff;box-shadow:inset 0 8px #479fb6,0 10px #3097ad,0 16px #196782,0 24px 16px #81482147}
+.zone strong{position:absolute;bottom:94%;left:50%;transform:translateX(-50%);padding:5px 10px;width:max-content;max-width:100%;white-space:normal;line-height:1.35;font-size:clamp(13px,1.5vw,16px);background:#fff7dc;border-radius:16px;color:#834327;box-shadow:0 3px #804e3444}.zone strong span{display:inline-block;white-space:nowrap}#box strong{color:#176084;background:#efffff}.over{outline:5px solid #fff566}
+.slot,.pack{position:absolute;top:14%;height:78%;width:29%;border-radius:15px}.slot{border:2px dashed #65321555;background:#75411e16}#box .slot{border-color:#22507466;background:#2562861a}.pack{cursor:grab;touch-action:none;z-index:3;display:grid;place-items:center;grid-template-rows:76% 24%;filter:drop-shadow(1px 4px 2px #46251540);outline-offset:2px}
+.pack svg{width:100%;height:100%;overflow:visible}.pack b{white-space:nowrap;background:#fffdf0;border-radius:18px;font-size:clamp(12px,1.6vw,17px);padding:1px 6px}.pack.drag{pointer-events:none;z-index:12;filter:drop-shadow(0 9px 5px #402d2466)}
+.pack:after{position:absolute;content:"";pointer-events:none}.full:after{content:"✦";color:white;text-shadow:0 0 6px #ffa400;top:-10%;right:4%;font-size:32px;animation:shine .9s infinite alternate}
+@keyframes shine{to{transform:scale(.4) rotate(45deg)}}.heat:after{content:"〰";color:#be391c;left:-8%;top:30%;animation:flow 1.2s infinite;font-size:24px}@keyframes flow{from{transform:translateX(-14px);opacity:0}to{transform:translateX(10px);opacity:1}}
+.ray:after{width:70%;height:90%;bottom:38%;background:linear-gradient(100deg,transparent,#fff6af99,transparent);clip-path:polygon(0 0,36% 0,100% 100%,20% 100%);animation:shine 2s infinite alternate}
+footer{font-size:13px;padding:16px 0;flex-wrap:wrap;text-align:left}footer button{background:#ffe4af}small{display:block;color:#775c48;font-size:12px;margin:0 auto 15px}
+dialog{color:inherit;border:0;border-radius:25px;width:min(94%,500px);background:#fffae9;text-align:center;padding:24px;max-height:92svh}dialog::backdrop{background:#1e304877}dialog h2,dialog h3{margin:4px 0 10px}dialog p,details{text-align:left;font-weight:500;font-size:15px}dialog button{margin:5px;background:#ffdf9a}dialog a{display:block;margin:16px;color:#096276}dialog .row{border-bottom:1px dashed #deb981;padding:6px;font-size:14px}summary{cursor:pointer;font-weight:bold}#demo{margin:auto;width:90px;height:123px;position:relative}#demo .pack{width:100%;height:100%;inset:0;cursor:auto}
+@media(max-width:720px){main{padding:0 5px}header{height:52px}header button{font-size:12px;padding:5px 9px}#game{border-radius:18px;height:clamp(500px,77svh,660px)}#fox{height:44%;width:67%;left:16.5%;bottom:26%}.zone{width:47%;left:1.6%;height:25%;bottom:5%;border-width:3px}#box{right:1.6%}.zone strong{font-size:clamp(11px,3.25vw,13px);padding:4px 5px}.pack b{padding:1px 3px;font-size:11px}#hud{font-size:13px}#hud>*{padding:5px 8px}#speech{font-size:14px;top:18%}#intro p{margin:8px auto}footer{font-size:12px;justify-content:center}#intro{top:4%}h1{font-size:clamp(21px,6.4vw,35px)}}
+@media(max-height:510px) and (min-width:650px){header{height:40px}#game{height:calc(100svh - 44px);min-height:300px}#fox{height:55%;width:32%;left:34%}#intro{top:1%}h1{font-size:24px}#intro p{font-size:12px;margin:4px}#start{padding:4px 17px}#speech{font-size:13px;padding:5px 10px}#hud{font-size:13px}.zone strong{font-size:12px}.pack b{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,:after{animation:none!important}}
+</style>
+<main>
+<header><b><svg width="104" height="30" viewBox="0 0 96 27" role="img" aria-label="PhoCS"><defs><g id="phocsLogo" stroke="currentColor" fill="none" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 23V3H10C19 3 19 15 10 15H3M22 3V23M22 15C22 7 34 7 34 15V23M73 6C62 -5 52 15 63 22Q68 25 73 20M92 5C88 1 79 2 79 8C79 14 92 11 92 18C92 24 83 25 79 21"/><circle cx="46" cy="16.5" r="6.5"/></g></defs><use href="#phocsLogo"/></svg></b><button id="lang">EN</button><button id="sound"></button><button id="pause" hidden></button></header>
+<div id="game">
+<div id="stars"></div><div id="sun"></div>
+<svg class="scene" viewBox="0 0 1000 600" preserveAspectRatio="none">
+<defs>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#209fc1"/><stop offset="1" stop-color="#70e6d4"/></linearGradient>
+<g id="cloud" fill="#fffef0"><path d="M0 95Q-8 65 35 62Q22 23 74 31C87 -15 153 -9 164 48Q216 26 221 74Q252 70 255 95Z"/><path fill="#daf1ef" d="M0 95Q30 85 62 89Q80 55 115 80Q165 48 187 84L255 95Z"/></g>
+<pattern id="ripples" width="143" height="37" patternUnits="userSpaceOnUse"><path d="M0 12h45m8 0h10m26 18h29" stroke="#fff" opacity=".57" stroke-linecap="round" stroke-width="3"/></pattern>
+<pattern id="sand" width="70" height="48" patternUnits="userSpaceOnUse"><path d="M8 12h3m31 17h6" stroke="#e9ae68" stroke-width="3" stroke-linecap="round"/></pattern>
+</defs>
+<g id="clouds"><use href="#cloud" x="-45" y="126"/><use href="#cloud" transform="translate(775 80) scale(1.2)"/><use href="#cloud" transform="translate(605 225) scale(.65)"/></g>
+<path d="M0 326Q65 211 144 305Q214 259 275 330H0M747 330Q808 282 849 300Q928 198 1000 270V330" fill="#62ae9d"/>
+<path d="M0 323Q58 272 116 319L210 328H0M797 330Q934 304 1000 279V332" fill="#368d85"/>
+<path fill="url(#water)" d="M0 326H1000V475H0Z"/><path fill="url(#ripples)" d="M0 330H1000V467H0Z"/>
+<g transform="translate(195 355)"><g class="boat"><path d="M-45 0H47L29 13H-30Z" fill="#bd5035"/><path d="M0 -90V0" stroke="#633523" stroke-width="4"/><path d="M-6 -84V-6H-40Z M6 -70Q37 -41 38 -6H6Z" fill="#fffce5"/><path d="M0 -90l25 7 -25 7" fill="#e94d34"/></g></g>
+<path d="M0 432Q175 469 393 442T1000 422V600H0" fill="#ffdf9f" stroke="#fffbe6" stroke-width="13"/><path d="M0 455H1000V600H0Z" fill="url(#sand)"/>
+<g fill="none" stroke="#37667a" stroke-width="4" stroke-linecap="round"><path d="M693 138q14 -5 23 9q5 -14 19 -14M751 117q9 -2 14 6q3 -10 13 -10"/></g>
+</svg>
+<div id="tint"></div>
+<svg id="fox" viewBox="0 0 320 330">
+<ellipse cx="160" cy="315" rx="153" ry="14" fill="#623c2733"/>
+<g stroke="#8b462b" stroke-linejoin="round" stroke-width="4">
+<path d="M163 6V287" stroke-width="10"/>
+<path d="M-4 70Q29 12 161 9Q283 8 324 70V83Q293 114 260 83Q229 114 194 83Q161 114 128 83Q95 114 62 83Q31 114 -4 83Z" fill="#ed503e"/>
+<path d="M62 83Q90 24 161 9Q133 42 128 83Q95 114 62 83M194 83Q184 24 161 9Q236 24 260 83Q229 114 194 83" fill="#fff4cc"/>
+<path d="M-3 70H323" opacity=".4"/><circle cx="161" cy="7" r="7" fill="#f8b737"/>
+<g class="tail" stroke="#506780"><path d="M189 237C211 176 267 217 277 143C331 185 303 274 192 259Z" fill="#e0eff8"/><path d="M216 216C236 186 271 203 277 147C310 179 305 203 290 223L289 208L266 227L270 211Q245 222 216 216" fill="#fff" stroke="none"/></g>
+<g class="bounce">
+<path d="M101 238Q96 171 155 171T213 238" fill="#edf7ff" stroke="#506780"/>
+<path d="M116 244L126 191H186L199 244" fill="#2aabac"/>
+<g class="ear" fill="#f9fdff" stroke="#465e77">
+<path d="M99 140Q77 108 84 63Q86 59 90 62Q119 76 138 111M172 111Q191 76 220 62Q224 59 226 63Q233 108 211 140"/>
+<path d="M103 126Q91 107 92 77Q112 90 126 114M184 114Q198 90 218 77Q219 107 207 126" fill="#e7b6bc" stroke="none"/>
+<path d="M94 115L102 120L99 105L117 123M216 115L208 120L211 105L193 123" fill="#fff" stroke="none"/></g>
+<path d="M93 141Q102 99 155 98Q208 99 217 141L234 148L221 153L230 161L209 165L214 170Q194 174 175 197Q155 224 135 197Q116 174 96 170L101 165L80 161L89 153L76 148Z" fill="#e0edf9" stroke="#465e77"/>
+<path d="M95 142Q107 103 155 101Q203 103 215 142Q185 128 167 164L155 186L143 164Q125 128 95 142" fill="#f9fcff" stroke="none"/>
+<path d="M87 160Q117 144 140 171L155 183L170 171Q193 144 223 160L204 164L209 169Q191 174 173 196Q155 219 137 196Q119 174 101 169L106 164Z" fill="#fff" stroke="none"/>
+<g stroke="none"><path d="M144 184L155 148L166 184Z" fill="#dbe9f6"/>
+<path d="M145 182C145 176 165 176 165 182Q155 198 145 182" fill="#25344b"/>
+<ellipse cx="152" cy="181" rx="3" ry="1.3" fill="#8395ab"/>
+<g transform="translate(125 148) rotate(-12)"><ellipse rx="10.5" ry="12.5" fill="#26334a"/><path d="M-7 5Q0 10 7 5Q0 16 -7 5" fill="#748cb0"/><circle cx="-3.2" cy="-4.5" r="4" fill="white"/><circle cx="4" cy="2.5" r="1.9" fill="white"/></g>
+<g transform="translate(185 148) rotate(12)"><ellipse rx="10.5" ry="12.5" fill="#26334a"/><path d="M-7 5Q0 10 7 5Q0 16 -7 5" fill="#748cb0"/><circle cx="-3.2" cy="-4.5" r="4" fill="white"/><circle cx="4" cy="2.5" r="1.9" fill="white"/></g>
+</g>
+<path id="mouth" d="M147 193q4 6 8 0q4 6 8 0" fill="none" stroke-linecap="round"/>
+<path d="M109 163h10m72 0h10" stroke="#f9b1b0" stroke-width="8" stroke-linecap="round"/>
+<path id="sweat" d="M221 123q-16 24 0 24t0 -24" fill="#78deff" stroke="white" visibility="hidden"/>
+<path d="M137 213l18 7 18 -7v15l-18 -6 -18 6Z" fill="#fa5c47"/>
+</g>
+<rect x="32" y="241" width="256" height="67" rx="8" fill="#d98442"/><path d="M50 278H268M60 248V307M260 248V307" opacity=".5"/>
+<rect x="17" y="232" width="285" height="15" rx="6" fill="#ffca76"/>
+<g fill="#fff7dc"><ellipse cx="104" cy="231" rx="15" ry="10"/><ellipse cx="209" cy="231" rx="15" ry="10"/><rect x="83" y="254" width="150" height="46" rx="19"/></g>
+<use href="#phocsLogo" color="#c84332" transform="translate(101 261) scale(1.2)"/>
+<path d="M241 195L260 233L278 195Z" fill="#ffcb74"/>
+<g id="scoops"><circle cx="250" cy="192" r="17" fill="#91e0c9"/><circle cx="271" cy="192" r="16" fill="#fff2bb"/><circle cx="260" cy="170" r="18" fill="#ff98ad"/><circle cx="264" cy="151" r="6" fill="#e83d33"/></g>
+</g></svg>
+<div class="zone" id="day"><strong></strong></div><div class="zone" id="box"><strong></strong></div>
+<div id="intro"><h1></h1><p></p><button id="start" class="primary"></button></div>
+<div id="hud" hidden><div id="now"></div><div id="next"></div><div id="ice"></div></div><div id="speech" hidden></div>
+</div>
+<footer><span id="tip"></span><button id="learn"></button></footer><small id="note"></small>
+<dialog id="modal"></dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id), zones=[$('day'),$('box')],modal=$('modal')
+let en=false,mode='ready',audio,on=false,drag=null,best=-1,last=0,notice='',until=0,first=false
+const L=(a,b)=>en?b:a
+try{best=Number(localStorage.getItem('phocs.best')??-1)}catch{}
+function beep(hz=660){
+ if(!on||!window.AudioContext)return
+ audio??=new AudioContext();audio.resume()
+ const o=audio.createOscillator(),g=audio.createGain()
+ o.frequency.value=hz;o.connect(g);g.connect(audio.destination);g.gain.value=.07
+ g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.23);o.start();o.stop(audio.currentTime+.24)
+}
+const phases=[[0,1,30],[15,0,35],[30,0,43],[45,2,37],[52,3,32],[60,2,31],[70,2,28],[75,4,29]]
+function weather(t){return phases.filter(p=>t>=p[0]).at(-1)}
+function initial(){return {t:0,ice:100,total:0,cycles:0,night:0,q:[100,50,0],side:[1,0,0],gap:0}}
+let s=initial()
+function step(s,dt){
+ const [,w,temp]=weather(s.t),need=.4*(temp-15),rate=[10,8,4,2,0][w]
+ let left=need*dt,n=0
+ const active=[]
+ s.q.forEach((q,i)=>{
+ if(s.side[i]){if(q>0)active.push(i)}
+ else{
+ const gain=Math.min(100-q,dt*rate)
+ s.q[i]+=gain;s.total+=gain
+ if(q<100&&s.q[i]>=100)s.cycles++
+ }
+ })
+ active.sort((a,b)=>s.q[a]-s.q[b])
+ for(const i of active){
+ const use=Math.min(s.q[i],8*dt,left/(active.length-n++))
+ s.q[i]-=use;left-=use
+ }
+ s.gap=left>1e-8?left/dt:0
+ if(w===4&&!s.gap)s.night+=dt
+ s.ice=Math.max(0,s.ice-s.gap*dt*.72);s.t=Math.min(90,s.t+dt)
+}
+function pack(){
+ const el=document.createElement('div');el.className='pack'
+ let crystals=''
+ for(let j=0;j<17;j++){
+ const x=14+(j*29)%54,y=100-(j*19)%62
+ crystals+='<g style="transform-origin:'+x+'px '+y+'px"><path d="M'+x+' '+y+'l-17 -9 6 -22 16 -8 12 25Z" fill="#f6ffff" stroke="#99cddd"/><path d="M'+x+' '+y+'l-11 -31 16 -8Z" fill="#cae8f1"/><path d="M'+x+' '+y+'l5 -39 12 25Z" fill="#e6f8ff"/></g>'
+ }
+ el.innerHTML='<svg viewBox="0 0 80 110"><rect x="24" y="2" width="32" height="12" rx="4" fill="#47a2a3" stroke="#26556a" stroke-width="2"/><rect x="3" y="10" width="74" height="97" rx="15" fill="#ffffffb8" stroke="#335a68" stroke-width="3"/><svg x="8" y="16" width="64" height="85" style="overflow:hidden;border-radius:9px" viewBox="8 16 64 85"><path fill="#ffe479" opacity=".8" d="M8 21Q20 17 40 21T72 21V102H8Z"/><path class="base" fill="#ecfaff" d="M8 21H72V101H8Z" opacity="0"/><g class="grain">'+crystals+'</g></svg><path stroke="white" stroke-width="5" stroke-linecap="round" d="M12 36V24Q12 19 19 19" fill="none"/><rect x="12" y="63" width="56" height="21" rx="9" fill="#fffef0de"/><use href="#phocsLogo" color="#246171" transform="translate(16 67) scale(.51)"/></svg><b></b>'
+ el.grains=[...el.querySelector('.grain').children];return el
+}
+function fill(el,q,i,side){
+ let pct=Math.min(99,Math.ceil(q));if(q>=100)pct=100
+ if(el.lastPct===pct&&el.lastSide===side&&el.dark===(s.t>=75))return
+ el.lastPct=pct;el.lastSide=side;el.dark=s.t>=75
+ el.querySelector(".base").style.opacity=Math.max(0,(q-65)/35)
+ el.grains.forEach((g,j)=>g.style.transform='scale('+Math.max(0,Math.min(1.32,(q-j*4.65)/21))+')')
+ el.querySelector('b').textContent=(i<0?'':'ABC'[i]+' ')+pct+'%'
+ el.classList.toggle('full',pct===100&&!side)
+ el.classList.toggle('heat',!!side&&q>0)
+ el.classList.toggle('ray',!side&&q<100&&(i<0||s.t<75))
+}
+zones.forEach(z=>{for(let j=0;j<3;j++)z.insertAdjacentHTML('beforeend','<div class="slot" style="left:'+(3+j*32.5)+'%"></div>')})
+const packs=s.q.map((_,i)=>{
+ const el=pack();el.tabIndex=0;el.role='button'
+ el.onkeydown=e=>{if(mode==='run'&&!drag&&['Enter',' '].includes(e.key)){e.preventDefault();move(i,1-s.side[i]);el.focus()}}
+ el.onpointerdown=e=>{
+ if(mode!=='run'||drag||e.button!==0)return
+ e.preventDefault();el.setPointerCapture(e.pointerId)
+ drag={i,x:e.clientX,y:e.clientY,id:e.pointerId};el.classList.add('drag')
+ }
+ el.onpointermove=e=>{
+ if(drag?.id!==e.pointerId)return
+ el.style.transform='translate('+(e.clientX-drag.x)+'px,'+(e.clientY-drag.y)+'px)'
+ zones.forEach(z=>z.classList.toggle('over',inside(z,e)))
+ }
+ el.onpointerup=e=>{
+ if(drag?.id!==e.pointerId)return
+ let target=zones.findIndex(z=>inside(z,e))
+ cancelDrag();if(target>=0)move(i,target)
+ }
+ el.onlostpointercapture=el.onpointercancel=()=>{if(drag?.i===i)cancelDrag()}
+ return el
+})
+function inside(z,e){const r=z.getBoundingClientRect();return e.clientX>=r.left-4&&e.clientX<=r.right+4&&e.clientY>=r.top-27&&e.clientY<=r.bottom+14}
+function cancelDrag(){drag=null;packs.forEach(p=>{p.classList.remove('drag');p.style.transform='' });zones.forEach(z=>z.classList.remove('over'))}
+function place(i){
+ const z=zones[s.side[i]],p=packs[i]
+ const slot=[0,1,2].find(j=>![...z.querySelectorAll('.pack')].some(other=>other!==p&&other.dataset.slot==j))
+ p.dataset.slot=slot;p.style.left=(3+slot*32.5)+'%';z.append(p)
+}
+function move(i,target){if(target===s.side[i])return;s.side[i]=target;place(i);beep(target?520:780);draw()}
+function reset(){s=initial();first=false;until=0;packs.forEach(p=>p.remove());packs.forEach((p,i)=>place(i));draw()}
+function say(a,b){notice=[a,b];until=s.t+2.4}
+function label(zone,value){
+ const node=zone.firstChild
+ if(node.textContent===value)return
+ const cut=value.includes('・')?value.indexOf('・')+1:value.indexOf(' · ')+3
+ node.replaceChildren(...[value.slice(0,cut),value.slice(cut)].map(part=>{
+ const span=document.createElement('span');span.textContent=part;return span
+ }))
+}
+function words(){
+ $('lang').textContent=en?'日本語':'EN'
+ $('sound').textContent=L('音 ','Sound ')+(on?'ON':'OFF')
+ $('pause').textContent=L('Ⅱ 休憩','Ⅱ Pause')
+ $('intro').querySelector('h1').textContent=L('太陽でアイスを守れ！','Keep it cool with sunlight!')
+ $('intro').querySelector('p').innerHTML=L('冷凍庫がこわれた！ ホッキョクキツネのフォックスを助けよう。<br>日なたで固めて、クーラーで溶かして冷やそう。','The freezer broke! Help PhoCS, an Arctic fox.<br>Freeze packs in sunlight. Melt them in the cooler.')
+ $('start').textContent=L('開店する ▶  90秒','Open shop ▶  90 s')
+ $('learn').textContent=L('光蓄冷のしくみ →','How it works →')
+ $('note').textContent=L('研究中の技術をもとにした未来の物語です。氷点下での保冷は将来の目標で、時間や性能はゲーム用の設定です。','A future application of ongoing research. Subzero cooling is a goal. Timings and performance are fictional.')
+ $('tip').textContent=L('保冷剤を左右にドラッグ。35°Cを超えたらクーラーに2個！','Drag packs between trays. Above 35°C, use two in the cooler!')
+ label($('box'),L('クーラー・蓄冷材でアイスを冷やす','Cooler · Cool the ice cream'))
+ draw()
+}
+for(let k=0;k<27;k++)$('stars').insertAdjacentHTML('beforeend','<i style="left:'+k*37%100+'%;top:'+k*17%46+'%">✦</i>')
+const names=[['快晴','Clear'],['晴れ','Sunny'],['薄曇り','Hazy'],['曇り','Cloudy'],['日没後','Night']]
+function draw(){
+ const t=s.t,[,w,temp]=weather(t),[,fw,ft]=weather(t+10),mins=Math.floor(480+t*8+1e-6)
+ $('intro').hidden=mode!=='ready';$('hud').hidden=$('speech').hidden=$('pause').hidden=mode==='ready'
+ $('now').textContent=Math.floor(mins/60)+':'+String(mins%60).padStart(2,'0')+'　'+L(...names[w])+' '+temp+'°C'
+ $('next').textContent=t<=80?L('10秒後 ','In 10s ')+L(...names[fw])+' '+ft+'°C':L('閉店まで ','Closing in ')+Math.ceil(90-t)+'s'
+ $('ice').textContent=L('アイス ','Ice cream ')+score()+'%'
+ label($('day'),w===4?L('日没・蓄冷停止','Sunset · Off'):L('日なた・蓄冷材を固める','Sun · Freeze the packs'))
+ const dusk=Math.max(0,Math.min(1,(t-55)/15)),night=Math.max(0,Math.min(1,(t-70)/7))
+ $('game').style.background='linear-gradient(rgb('+(99+154*dusk-218*night)+','+(203-64*dusk-102*night)+','+(248-142*dusk-20*night)+'),rgb('+(236-144*night)+','+(249-42*dusk-129*night)+','+(221-95*dusk+12*night)+') 56%)'
+ $('sun').style.left=13+74*t/75+'%';$('sun').style.top=(19-10*Math.sin(t/75*Math.PI)+44*Math.pow(t/75,5))+'%'
+ $('sun').style.opacity=w===4?0:w===3?.25:w===2?.7:1
+ $('clouds').setAttribute('transform','translate('+(-t*.9)+' 0)')
+ $('tint').style.background='rgba(41,38,95,'+(.48*night+(w===3?.2:w===2?.07:0))+')'
+ $('stars').style.opacity=night
+ $('scoops').setAttribute('transform','translate(0 208) scale(1 '+s.ice/100+') translate(0 -208)')
+ let panic=s.gap>0
+ $('mouth').setAttribute('d',panic?'M147 196q8 -10 16 0':'M147 193q4 6 8 0q4 6 8 0')
+ $('sweat').setAttribute('visibility',panic?'visible':'hidden')
+ let hint=panic?(s.side.some((v,i)=>v&&s.q[i]>0)?L('暑い！ もう1個入れて！','Too hot! Add a second pack!'):L('溶けちゃう！ 保冷剤を入れて！','Melting! Put a charged pack in!')):
+ t>=75?L('あとは蓄えた冷たさだけ！','Only stored cooling left!'):
+ t>=65?L('もうすぐ日没！ 今のうちに固めよう','Sunset soon! Charge up!'):
+ t<until?L(...notice):s.side.some((v,i)=>v&&!s.q[i])?L('空の保冷剤を日なたへ！','Put empty packs in the sun!'):
+ fw>w&&fw>=2?L('雲が近づいてきたぞ…','Clouds are coming…'):
+ temp>35?L('2個で熱を吸収中！','Two packs share the heat!'):
+ ft>35?L('猛暑に備えて2個目を準備！','Get a second pack ready!'):
+ t<5?L('今日も暑くなりそう！','It’s going to be hot!'):L('固まったらクーラーへ！','Move solid packs to the cooler!')
+ $('speech').textContent=hint
+ packs.forEach((p,i)=>{fill(p,s.q[i],i,s.side[i]);p.setAttribute('aria-label',p.textContent+' '+zones[s.side[i]].firstChild.textContent)})
+}
+function score(){return s.ice===100?100:s.ice>0?Math.max(1,Math.floor(s.ice)):0}
+function tick(now){
+ if(mode==='run'&&now>last){
+ let dt=Math.min((now-last)/1000,90-s.t),c=s.cycles,was=s.t
+ while(dt>1e-9&&s.ice>0){const d=Math.min(dt,1/30,(phases.find(p=>p[0]>s.t)?.[0]??90)-s.t);step(s,d);dt-=d}
+ if(!first&&s.t>=1.8){first=true;say('あれ？ 光を当てたら固まってきた！','Look! Light makes crystals grow!')}
+ if(c<s.cycles){say('よし、固まった！','Solid and ready!');beep(960)}
+ if(was<75&&s.t>=75)beep(330)
+ if(s.t>89.99999)s.t=90
+ draw();if(!s.ice||s.t===90)finish()
+ }
+ last=Math.max(last,now);requestAnimationFrame(tick)
+}
+let timer,back
+function panel(html){
+ clearInterval(timer);cancelDrag();modal.innerHTML=html
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=0
+}
+function button(id,label,primary=false){return '<button id="'+id+'" class="'+(primary?'primary':'')+'">'+label+'</button>'}
+function run(){clearInterval(timer);modal.close();last=performance.now();mode='run';draw();beep()}
+function start(){reset();run()}
+function pause(){
+ mode='paused'
+ panel('<h2>'+L('ひと休み','Paused')+'</h2><p>'+L('蓄冷率は、あとどれだけ熱を吸収できるかの目安。日なたで結晶を育て、クーラーで溶かそう。18時を過ぎると蓄冷できないよ。','Charge shows remaining cooling capacity. Grow crystals in sunlight and melt them in the cooler. Charging stops at 18:00.')+'</p>'+button('resume',L('つづける','Resume'),true)+button('retry',L('最初から','Restart')))
+ $('resume').onclick=run;$('retry').onclick=start
+}
+function finish(){
+ mode='result';cancelDrag()
+ $('speech').textContent=s.ice?L('アイスを守りきった！','We saved the ice cream!'):L('スープになっちゃった…','It turned to soup…')
+ const v=score(),idx=[100,90,70,50,1,0].findIndex(x=>v>=x)
+ best=Math.max(best,v);try{localStorage.setItem('phocs.best',best)}catch{}
+ const titles=L(['光蓄冷マスター','光蓄冷エキスパート','一人前のアイス屋さん','見習いアイス屋さん','ぎりぎり営業成功','アイスクリームスープ'],['PhoCS master','PhoCS expert','Ice cream pro','Apprentice','Just made it','Ice cream soup'])
+ const rows=[[L('守ったアイス','Ice cream saved'),v+'%'],[L('自己ベスト','Personal best'),best+'%'],[L('太陽光で蓄えた量（1個＝100%）','Solar charge (1 pack = 100%)'),Math.round(s.total)+'%'],[L('満充填にした回数','Full charges'),s.cycles],[L('日没後に冷却が足りた時間','Fully cooled after sunset'),s.night.toFixed(1)+' s']]
+ panel('<h2>Rank '+('SABCDF'[idx])+' · '+titles[idx]+'</h2><h3>'+(!v?L('アイスがスープに…','It all melted…'):v===100?L('全部守りきった！','Every scoop saved!'):L('閉店！ おつかれさま！','Shop closed! Well done!'))+'</h3>'+rows.map(([a,b])=>'<div class="row"><span>'+a+'</span><b>'+b+'</b></div>').join('')+'<p>'+L('太陽の光で保冷剤を再生するなんて、本当にできるの？','Can sunlight really recharge a cold pack?')+'</p>'+button('why',L('しくみを見る','How it works'))+button('again',L('もう一度遊ぶ','Play again'),true))
+ $('again').onclick=start;$('why').onclick=learn
+}
+function learn(){
+ back=mode;mode='science'
+ panel('<h2>'+L('光蓄冷のしくみ','Photochemical Cold Storage')+'</h2><div id="demo"></div><h3 id="step"></h3><p id="explain"></p>'+button('advance',L('次のステップ →','Next step →'))+'<p>'+L('光で材料の状態を変え、あとで熱を吸収できるようにするのが光蓄冷（Photochemical Cold Storage, PhoCS）です。ホッキョクキツネのフォックスの名前もここから来ています。','Photochemical Cold Storage (PhoCS) uses light to prepare a material to absorb heat later. That’s how our fox got its name!')+'</p><details><summary>'+L('分子レベルで見る','Molecular details')+'</summary><p>'+L('光化学反応で生成物の割合が増えると、分子間相互作用や結晶の安定性が変わり、凝固点が上がる場合があります。結晶化するときは熱を外に逃がす必要があります。逆反応などで融点が下がり、周囲の温度が融点を上回ると、融解に必要な熱（融解潜熱）を周囲から受け取ります。実際の冷却量は反応熱や熱の出入りにも左右されます。蓄冷率は温度を示す値ではありません。','Photoconversion can change intermolecular interactions and crystal stability, raising the freezing point. Crystallization releases heat that must dissipate. If a reverse reaction lowers the melting point below ambient temperature, melting absorbs latent heat from the surroundings. Reaction heat and heat transfer also affect net cooling. Charge is distinct from temperature.')+'</p></details><p>'+$('note').textContent+'</p><a href="index.html#phocs-research" target="_blank" rel="noopener">'+L('永井邑樹の研究紹介「光蓄冷」へ ↗','Explore Yuki Nagai’s PhoCS research ↗')+'</a>'+button('return',L('戻る','Back'),true))
+ const demo=pack();$('demo').append(demo)
+ let k=0,time=performance.now()
+ function animate(){
+ const progress=Math.min(1,(performance.now()-time)/2700)
+ fill(demo,k===0?0:k===1?100*progress:100*(1-progress),-1,k===2)
+ }
+ function update(){
+ $('step').textContent='STEP '+(k+1)+'　'+L(['光を吸収する','冷たさを蓄える','熱を吸収する'],['Absorb sunlight','Store cooling capacity','Absorb heat'])[k]
+ $('explain').textContent=L(['光を吸収すると、材料の中の分子の構造が変わります。この段階でアイスを冷やすわけではありません。','凝固点が上がり、周囲の温度より高くなると、液体の中で結晶が成長できます。固まるときに出る熱は外へ逃がします。','条件が変わり結晶が溶けるとき、周りから熱を吸収します。このときにアイスを冷やせます。'],['Absorbing light changes molecular structure. The ice cream is not cooled at this step.','When the freezing point rises above ambient temperature, crystals can grow. Heat released during solidification must escape.','Under suitable conditions, crystals melt and absorb heat from their surroundings. This is when the pack cools the ice cream.'])[k]
+ $('advance').textContent=k===2?L('最初から見る','Replay'):L('次のステップ →','Next step →')
+ time=performance.now();animate()
+ }
+ update();timer=setInterval(animate,50);$('advance').onclick=()=>{k=(k+1)%3;update()}
+ $('return').onclick=()=>{clearInterval(timer);if(back==='result')finish();else if(back==='run')run();else{mode='ready';modal.close()}}
+}
+$('lang').onclick=()=>{en=!en;document.documentElement.lang=en?'en':'ja';document.title='PhoCS '+L('太陽でアイスを守れ！','Keep it cool with sunlight!');words()}
+$('sound').onclick=()=>{on=!on;beep();words()}
+$('start').onclick=start;$('pause').onclick=pause;$('learn').onclick=learn
+modal.oncancel=e=>{e.preventDefault();if(mode==='science')$('return').click();else if(mode==='paused')run();else{modal.close();mode='ready';reset()}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='run')pause()})
+reset();words();requestAnimationFrame(tick)
+</script></html>
